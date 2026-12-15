@@ -148,23 +148,45 @@ if (contactForm) {
     e.preventDefault();
 
     const formData = new FormData(contactForm);
-    const data = Object.fromEntries(formData);
-
-    // Show success message
     const btn = contactForm.querySelector('button[type="submit"]');
     const originalText = btn.textContent;
-    btn.textContent = 'Message Sent!';
-    btn.style.background = '#10b981';
-    btn.style.borderColor = '#10b981';
+    btn.textContent = 'Sending...';
     btn.disabled = true;
 
-    setTimeout(() => {
-      btn.textContent = originalText;
-      btn.style.background = '';
-      btn.style.borderColor = '';
-      btn.disabled = false;
-      contactForm.reset();
-    }, 3000);
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(formData).toString()
+    })
+    .then((response) => {
+      if (response.ok) {
+        btn.textContent = 'Message Sent!';
+        btn.style.background = '#10b981';
+        btn.style.borderColor = '#10b981';
+        contactForm.reset();
+      } else {
+        btn.textContent = 'Error. Try again.';
+        btn.style.background = '#ef4444';
+        btn.style.borderColor = '#ef4444';
+      }
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.disabled = false;
+      }, 3000);
+    })
+    .catch(() => {
+      btn.textContent = 'Error. Try again.';
+      btn.style.background = '#ef4444';
+      btn.style.borderColor = '#ef4444';
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.disabled = false;
+      }, 3000);
+    });
   });
 }
 
